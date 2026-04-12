@@ -1,21 +1,27 @@
 import axios from "axios";
 import { useRef, useState } from "react";
-
+import Card from "./Card";
 
 function WeatherCard() {
-  const { data, setData } = useState(null);
+  const [data, setData] = useState(null);
+  const [error, setError] = useState("");
 
   const input = useRef();
 
   async function weatherCall() {
     const city = input.current.value;
-    if(!city) return alert("fields cannot be empty")
-    
+    if (!city) return alert("fields cannot be empty");
+
     let API = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=0498080e1a5197f270b0caf571365be5&units=metric`;
 
-    const response = await axios.get(API);
-    console.log(response.data);
-    setData(response.data);
+    try {
+      const response = await axios.get(API);
+      setData(response.data);
+      setError(""); //clear old error
+    } catch (err) {
+      setData(null);
+      setError("No city found");
+    }
 
     // useRef hook- without interfering into dom, we can take input of element from it.
   }
@@ -35,10 +41,8 @@ function WeatherCard() {
           Search
         </button>
       </div>
-      {data ? (data.city ? <div className="text-white">
-        <h1>City: {data.name},{data.sys?.country}</h1>
-        <h2>Temperature: {data.main?.temp} C</h2>
-      </div> : <h2>No city found!</h2>) :""}
+      {error && <p className="text-red-400 mt-2">{error}</p>}
+      {data && <Card data={data} />}
     </div>
   );
 }
